@@ -38,22 +38,9 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
-
-
-/*
- * This file contains a minimal example of a Linear "OpMode". An OpMode is a 'program' that runs in either
- * the autonomous or the teleop period of an FTC match. The names of OpModes appear on the menu
- * of the FTC Driver Station. When a selection is made from the menu, the corresponding OpMode
- * class is instantiated on the Robot Controller and executed.
- *
- * This particular OpMode just executes a basic Tank Drive Teleop for a two wheeled robot
- * It includes all the skeletal structure that all linear OpModes contain.
- *
- * Use Android Studio to Copy this Class, and Paste it into your team's code folder with a new name.
- * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
- */
 
 @TeleOp(name="Basic: Linear OpMode", group="Linear OpMode")
 
@@ -61,39 +48,47 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
-    private DcMotor leftDrive = null;
-    private DcMotor rightDrive = null;
     private Servo shootAngle = null;
     private DcMotorEx shooter = null;
+    private DcMotorEx intake = null;
+    private Servo untitledDocument = null;
+    private Servo untitledSlideshow = null;
+    private TouchSensor sence = null;
 
+    private DcMotor frontLeftDrive = null;
+    private DcMotor backLeftDrive = null;
+    private DcMotor frontRightDrive = null;
+    private DcMotor backRightDrive = null;
+
+//    private Servo
     @Override
     public void runOpMode() {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
-        // Initialize the hardware variables. Note that the strings used here as parameters
-        // to 'get' must correspond to the names assigned during the robot configuration
-        // step (using the FTC Robot Controller app on the phone).
         shootAngle = hardwareMap.get(Servo.class, "toyota");
+        untitledDocument = hardwareMap.get(Servo.class, "untitledDocument");
+        untitledSlideshow = hardwareMap.get(Servo.class, "untitledSlideshow");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
+        sence = hardwareMap.get(TouchSensor.class, "test");
 
-
+        frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
+        backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
+        frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
+        backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
+        //"untitledDocument" - Servo
         //"intake" - First Motor
         //"semo" - Second Motor
         //"toyota" - Servo
 
-        // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
-        // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
-        // Note: The settings here assume direct drive on left and right wheels.  Gear Reduction or 90 Deg drives may require direction flips
         shooter.setDirection(DcMotor.Direction.FORWARD);
-
+        intake.setDirection(DcMotor.Direction.FORWARD);
         // P - Adjusts output based on current speed to reach set speed.
         // I - Adds previous errors to reach set speed.
         // D - Looks at how fast the error is changing.
         // F - Fights resistance/friction against motor.
         PIDFCoefficients pidNew = new PIDFCoefficients(64, 1, 0, 16);
-        //1000 command gave 1600 actual at 100F
-        //1000 command gave 500 actual at 10F
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
         // Please Wait for the game to start (driver presses START)
         waitForStart();
@@ -103,16 +98,17 @@ public class BasicOpMode_Linear extends LinearOpMode {
         boolean lastLeftBumber = true;
         float lastLeftTrigger = 0;
         float lastRightTrigger = 0;
+        double intakepower;
+        double swallow = gamepad1.right_trigger;
+        double out = gamepad1.left_trigger;
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-
-            // Setup a variable for each drive wheel to save power level for telemetry
+            double test = 0;
 
             boolean isLeftTriggerPressed = gamepad1.left_trigger > .5;
             boolean wasLastLeftTriggerPressed = lastLeftTrigger > .5;
             if (isLeftTriggerPressed  && !wasLastLeftTriggerPressed )
                 shooterPower = shooterPower + 100;
-
 
             boolean isRightTriggerPressed = gamepad1.right_trigger > .5;
             boolean wasLastRightTriggerPressed = lastRightTrigger > .5;
@@ -128,46 +124,89 @@ public class BasicOpMode_Linear extends LinearOpMode {
             if (gamepad1.left_bumper && !lastLeftBumber)
                 shooterPower = 0;
 
-
-
-
-            // Choose to drive using either Tank Mode, or POV Mode.
-            // Comment out the method that's not used.  The default below is POV.
-            // POV Mode uses left stick to go forward, and right stick to turn.
-            // - This uses basic math to combine motions and is easier to drive straight.
-
-
-
-            if (gamepad1.x)
-                shootAngle.setPosition(0);
-
+        shooter.setVelocity(shooterPower);
 
             lastRightTrigger = gamepad1.right_trigger;
             lastLeftTrigger = gamepad1.left_trigger;
             lastLeftBumber = gamepad1.left_bumper;
 
+            // SERVO SECTION
+            if (gamepad1.b)
+                untitledDocument.setPosition(180);
 
+                // if (gamepad1)
+
+            if (gamepad1.x)
+                shootAngle.setPosition(0);
+
+            // TOUCH SENSOR CODE
+
+            if (sence.isPressed())
+                shootAngle.setPosition(180);
+
+            if (sence.isPressed())
+                test = 1;
 
             // SHOOTER CODE
-            shooter = hardwareMap.get(DcMotorEx.class, "shooter");
 
+            shooter = hardwareMap.get(DcMotorEx.class, "shooter");
             shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
 
+            // DRIVE CODE
+
+            frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+            frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
+            backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+            backRightDrive.setDirection(DcMotor.Direction.FORWARD);
 
 
-            // Tank Mode uses one stick to control each wheel.
-            // - This requires no math, but it is hard to drive forward slowly and keep straight.
+            double max;
+
+            double axial   = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value
+            double lateral =  gamepad1.left_stick_x;
+            double yaw     =  gamepad1.right_stick_x;
+
+            double frontLeftPower  = axial + lateral + yaw;
+            double frontRightPower = axial - lateral - yaw;
+            double backLeftPower   = axial - lateral + yaw;
+            double backRightPower  = axial + lateral - yaw;
+
+            max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
+            max = Math.max(max, Math.abs(backLeftPower));
+            max = Math.max(max, Math.abs(backRightPower));
+
+            if (max > 1.0) {
+                frontLeftPower  /= max;
+                frontRightPower /= max;
+                backLeftPower   /= max;
+                backRightPower  /= max;
+            }
+            frontLeftDrive.setPower(frontLeftPower);
+            frontRightDrive.setPower(frontRightPower);
+            backLeftDrive.setPower(backLeftPower);
+            backRightDrive.setPower(backRightPower);
+
+            telemetry.addData("Status", "Run Time: " + runtime.toString());
+            telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
+            telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
+
             // leftPower  = -gamepad1.left_stick_y ;
             // rightPower = -gamepad1.right_stick_y ;
 
             // Send calculated power to wheels
-            //intake.setPower(intakePower);
 
-            // Show the elapsed game time and wheel power.
-            //telemetry.addData("Status", "Run Time: " + runtime.toString());
-            //telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
+            intakepower = -1 * SignedSquare(swallow)+1 * SignedSquare(out);
+
+            telemetry.addData("test", test);
+
+            telemetry.addData("shoot", shooter.getVelocity());
             telemetry.addData("Shooter Power", shooterPower);
             telemetry.update();
+
+
+
+
         }
-    }
-}
+    }public double SignedSquare(double x) {
+        return Math.copySign(x * x, x); // Preserves the sign of x
+    }}
