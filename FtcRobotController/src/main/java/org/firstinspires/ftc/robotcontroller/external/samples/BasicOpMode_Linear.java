@@ -33,10 +33,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name="Basic: Linear OpMode", group="Linear OpMode")
@@ -45,13 +43,14 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
-    private Servo sorter = null;
+    private Servo intakeGate = null;
     private DcMotorEx shooter = null;
     private DcMotorEx intake = null;
-    private Servo kicker = null;
-    private Servo gate1 = null;
+    private Servo gate = null;
+    private Servo small = null;
+    private Servo angle = null;
 
-    private Servo gate2 =null;
+    private Servo big =null;
 
     private DcMotor frontLeftDrive = null;
     private DcMotor backLeftDrive = null;
@@ -64,12 +63,13 @@ public class BasicOpMode_Linear extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
-        sorter = hardwareMap.get(Servo.class, "sorter");
-        kicker = hardwareMap.get(Servo.class, "kicker");
-        gate1 = hardwareMap.get(Servo.class, "gate1");
-        gate2 = hardwareMap.get(Servo.class,"gate2");
+        intakeGate = hardwareMap.get(Servo.class, "intakeGate");
+        gate = hardwareMap.get(Servo.class, "gate");
+        small = hardwareMap.get(Servo.class, "small");
+        big = hardwareMap.get(Servo.class,"big");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
+        angle = hardwareMap.get(Servo.class,"angle");
 
 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "frontLeftDrive");
@@ -97,17 +97,17 @@ public class BasicOpMode_Linear extends LinearOpMode {
         boolean lastLeftBumber = true;
         float lastLeftTrigger = 0;
         float lastRightTrigger = 0;
-        double intakepower;
-        double swallow = gamepad1.right_trigger;
-        double out = gamepad1.left_trigger;
+        double intakepower = 0;
+        double swallow = gamepad2.right_trigger;
+        double out = gamepad2.left_trigger;
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
             double test = 0;
 
 
 
-            gate1.setPosition(0);
-            gate2.setPosition(0);
+
+
 
             boolean isLeftTriggerPressed = gamepad1.left_trigger > .5;
             boolean wasLastLeftTriggerPressed = lastLeftTrigger > .5;
@@ -136,17 +136,33 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
             // SERVO SECTION
             if (gamepad1.b)
-                kicker.setPosition(180.0/300);
-
+                gate.setPosition(0);
+            if (gamepad1.a)
+                gate.setPosition(90.0/300);
                 // if (gamepad1)
+                //works
+            if (gamepad2.x)
+                small.setPosition(0);
+            if (gamepad2.y)
+                small.setPosition(35.0/300);
+
+            if (gamepad2.a)
+                big.setPosition(0);
+            if (gamepad2.b)
+                big.setPosition(35.0/300);
 
             if (gamepad1.x) {
-                sorter.setPosition(180.0 / 300);
+                intakeGate.setPosition(180.0 / 300);
                 telemetry.speak("WORKS!");
                 telemetry.update();
             }
             if (gamepad1.y)
-                sorter.setPosition(0);
+                intakeGate.setPosition(0);
+
+            if (gamepad1.left_bumper)
+                angle.setPosition(100.0/300);
+            if (gamepad1.right_bumper)
+                angle.setPosition(0);
 
             //good do not change
 
@@ -201,8 +217,11 @@ public class BasicOpMode_Linear extends LinearOpMode {
             // rightPower = -gamepad1.right_stick_y ;
 
             // Send calculated power to wheels
-
-            intakepower = -1 * SignedSquare(swallow)+1 * SignedSquare(out);
+            if (gamepad2.right_bumper)
+                intakepower = -100;
+            if (gamepad2.left_bumper)
+                intakepower = 0;
+            intake.setPower(intakepower);
 
             telemetry.addData("test", test);
 
