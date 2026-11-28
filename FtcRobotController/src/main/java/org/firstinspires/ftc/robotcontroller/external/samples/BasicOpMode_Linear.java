@@ -29,18 +29,15 @@
 
 package org.firstinspires.ftc.robotcontroller.external.samples;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;
 
 @TeleOp(name="Basic: Linear OpMode", group="Linear OpMode")
 
@@ -48,12 +45,13 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
-    private Servo shootAngle = null;
+    private Servo sorter = null;
     private DcMotorEx shooter = null;
     private DcMotorEx intake = null;
-    private Servo untitledDocument = null;
-    private Servo untitledSlideshow = null;
-    private TouchSensor sence = null;
+    private Servo kicker = null;
+    private Servo gate1 = null;
+
+    private Servo gate2 =null;
 
     private DcMotor frontLeftDrive = null;
     private DcMotor backLeftDrive = null;
@@ -66,17 +64,18 @@ public class BasicOpMode_Linear extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
-        shootAngle = hardwareMap.get(Servo.class, "toyota");
-        untitledDocument = hardwareMap.get(Servo.class, "untitledDocument");
-        untitledSlideshow = hardwareMap.get(Servo.class, "untitledSlideshow");
+        sorter = hardwareMap.get(Servo.class, "sorter");
+        kicker = hardwareMap.get(Servo.class, "kicker");
+        gate1 = hardwareMap.get(Servo.class, "gate1");
+        gate2 = hardwareMap.get(Servo.class,"gate2");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
-        sence = hardwareMap.get(TouchSensor.class, "test");
 
-        frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
-        backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
-        frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
-        backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
+
+        frontLeftDrive = hardwareMap.get(DcMotor.class, "frontLeftDrive");
+        backLeftDrive = hardwareMap.get(DcMotor.class, "backLeftDrive");
+        frontRightDrive = hardwareMap.get(DcMotor.class, "frontRightDrive");
+        backRightDrive = hardwareMap.get(DcMotor.class, "backRightDrive");
         //"untitledDocument" - Servo
         //"intake" - First Motor
         //"semo" - Second Motor
@@ -94,7 +93,7 @@ public class BasicOpMode_Linear extends LinearOpMode {
         waitForStart();
         runtime.reset();
 
-        double shooterPower = 1000;
+        double shooterPower = 0;
         boolean lastLeftBumber = true;
         float lastLeftTrigger = 0;
         float lastRightTrigger = 0;
@@ -104,6 +103,11 @@ public class BasicOpMode_Linear extends LinearOpMode {
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
             double test = 0;
+
+
+
+            gate1.setPosition(0);
+            gate2.setPosition(0);
 
             boolean isLeftTriggerPressed = gamepad1.left_trigger > .5;
             boolean wasLastLeftTriggerPressed = lastLeftTrigger > .5;
@@ -132,20 +136,23 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
             // SERVO SECTION
             if (gamepad1.b)
-                untitledDocument.setPosition(180);
+                kicker.setPosition(180.0/300);
 
                 // if (gamepad1)
 
-            if (gamepad1.x)
-                shootAngle.setPosition(0);
+            if (gamepad1.x) {
+                sorter.setPosition(180.0 / 300);
+                telemetry.speak("WORKS!");
+                telemetry.update();
+            }
+            if (gamepad1.y)
+                sorter.setPosition(0);
+
+            //good do not change
 
             // TOUCH SENSOR CODE
 
-            if (sence.isPressed())
-                shootAngle.setPosition(180);
 
-            if (sence.isPressed())
-                test = 1;
 
             // SHOOTER CODE
 
@@ -156,8 +163,8 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
             frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
             frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-            backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-            backRightDrive.setDirection(DcMotor.Direction.FORWARD);
+            backLeftDrive.setDirection(DcMotor.Direction.FORWARD);
+            backRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
 
             double max;
