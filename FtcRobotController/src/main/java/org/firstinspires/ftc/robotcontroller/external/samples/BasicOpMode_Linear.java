@@ -122,7 +122,7 @@ public class BasicOpMode_Linear extends LinearOpMode {
             if (isRightTriggerPressed  && !wasLastRightTriggerPressed )
                 shooterPower = shooterPower - 100;
 
-            final float MAXSPEED = 2700;
+             final float MAXSPEED = 2700;
             if (shooterPower < -MAXSPEED)
                 shooterPower = -MAXSPEED;
             if (shooterPower > MAXSPEED)
