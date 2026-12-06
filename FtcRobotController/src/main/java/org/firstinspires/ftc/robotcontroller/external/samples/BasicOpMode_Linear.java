@@ -63,23 +63,26 @@ public class BasicOpMode_Linear extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
-        intakeGate = hardwareMap.get(Servo.class, "intakeGate");
-        gate = hardwareMap.get(Servo.class, "gate");
-        small = hardwareMap.get(Servo.class, "small");
-        big = hardwareMap.get(Servo.class,"big");
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        intake = hardwareMap.get(DcMotorEx.class, "intake");
-        angle = hardwareMap.get(Servo.class,"angle");
+        intakeGate = hardwareMap.get(Servo.class, "intakeGate"); // DRIVER (GP1) x y
+        gate = hardwareMap.get(Servo.class, "gate");  // GP2 Left Bumper
+        small = hardwareMap.get(Servo.class, "small"); // GP2 x y
+        big = hardwareMap.get(Servo.class,"big"); // GP2 a b
+        shooter = hardwareMap.get(DcMotorEx.class, "shooter"); // GP2 Left Bumper
+        intake = hardwareMap.get(DcMotorEx.class, "intake"); // DRIVER (GP1) Right Bumper
+        angle = hardwareMap.get(Servo.class,"angle"); // DRIVER (GP1) DPad Up Down
 
 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "frontLeftDrive");
         backLeftDrive = hardwareMap.get(DcMotor.class, "backLeftDrive");
         frontRightDrive = hardwareMap.get(DcMotor.class, "frontRightDrive");
         backRightDrive = hardwareMap.get(DcMotor.class, "backRightDrive");
-        //"untitledDocument" - Servo
-        //"intake" - First Motor
-        //"semo" - Second Motor
-        //"toyota" - Servo
+
+
+        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
+        backLeftDrive.setDirection(DcMotor.Direction.FORWARD);
+        backRightDrive.setDirection(DcMotor.Direction.REVERSE);
+
 
         shooter.setDirection(DcMotor.Direction.FORWARD);
         intake.setDirection(DcMotor.Direction.FORWARD);
@@ -109,12 +112,12 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
 
 
-            boolean isLeftTriggerPressed = gamepad1.left_trigger > .5;
+          /*  boolean isLeftTriggerPressed = gamepad2.left_trigger > .5;
             boolean wasLastLeftTriggerPressed = lastLeftTrigger > .5;
             if (isLeftTriggerPressed  && !wasLastLeftTriggerPressed )
                 shooterPower = shooterPower + 100;
 
-            boolean isRightTriggerPressed = gamepad1.right_trigger > .5;
+            boolean isRightTriggerPressed = gamepad2.right_trigger > .5;
             boolean wasLastRightTriggerPressed = lastRightTrigger > .5;
             if (isRightTriggerPressed  && !wasLastRightTriggerPressed )
                 shooterPower = shooterPower - 100;
@@ -125,19 +128,19 @@ public class BasicOpMode_Linear extends LinearOpMode {
             if (shooterPower > MAXSPEED)
                 shooterPower = MAXSPEED;
 
-            if (gamepad1.left_bumper && !lastLeftBumber)
+            if (gamepad2.left_bumper && !lastLeftBumber)
                 shooterPower = 0;
 
         shooter.setVelocity(shooterPower);
 
-            lastRightTrigger = gamepad1.right_trigger;
-            lastLeftTrigger = gamepad1.left_trigger;
-            lastLeftBumber = gamepad1.left_bumper;
+            lastRightTrigger = gamepad2.right_trigger;
+            lastLeftTrigger = gamepad2.left_trigger;
+            lastLeftBumber = gamepad2.left_bumper;*/
 
             // SERVO SECTION
-            if (gamepad1.b)
+            if (gamepad2.left_bumper)
                 gate.setPosition(0);
-            if (gamepad1.a)
+            if (gamepad2.right_bumper)
                 gate.setPosition(90.0/300);
                 // if (gamepad1)
                 //works
@@ -151,43 +154,50 @@ public class BasicOpMode_Linear extends LinearOpMode {
             if (gamepad2.b)
                 big.setPosition(35.0/300);
 
-            if (gamepad1.x) {
+            double kickerValue = 10;
+
+            if (gamepad1.left_trigger_pressed)
+                kickerValue =kickerValue +1 ;
+
+            if (kickerValue % 2==0) {
                 intakeGate.setPosition(180.0 / 300);
                 telemetry.speak("WORKS!");
                 telemetry.update();
             }
-            if (gamepad1.y)
+            if (kickerValue % 2==1)
                 intakeGate.setPosition(0);
 
-            if (gamepad1.left_bumper)
-                angle.setPosition(100.0/300);
-            if (gamepad1.right_bumper)
-                angle.setPosition(0);
+            if (gamepad2.dpad_down){
+                angle.setPosition(15.0/300);
+                shooterPower = 2200;}
 
-            //good do not change
+            if (gamepad2.dpad_up){
+                angle.setPosition(20.0/300);
+                shooterPower = 1800;}
+
+            if (gamepad2.dpad_left){
+                angle.setPosition(20.0/300);
+                shooterPower = 2000;}
+
+            if (gamepad2.dpad_right){
+                angle.setPosition(20.0/300);
+                shooterPower = 2200;}  //this is the one for big ball
+            //good, do not change
 
             // TOUCH SENSOR CODE
+            if (gamepad2.right_trigger_pressed)
+                shooter.setVelocity(shooterPower);
+            else
+                shooter.setVelocity(0);
 
 
-
-            // SHOOTER CODE
-
-            shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-            shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
-
-            // DRIVE CODE
-
-            frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-            frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-            backLeftDrive.setDirection(DcMotor.Direction.FORWARD);
-            backRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
 
             double max;
 
             double axial   = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value
-            double lateral =  gamepad1.left_stick_x;
-            double yaw     =  gamepad1.right_stick_x;
+            double lateral =  gamepad1.right_stick_x;
+            double yaw     =  gamepad1.left_stick_x;
 
             double frontLeftPower  = axial + lateral + yaw;
             double frontRightPower = axial - lateral - yaw;
@@ -217,16 +227,16 @@ public class BasicOpMode_Linear extends LinearOpMode {
             // rightPower = -gamepad1.right_stick_y ;
 
             // Send calculated power to wheels
-            if (gamepad2.right_bumper)
-                intakepower = -100;
-            if (gamepad2.left_bumper)
-                intakepower = 0;
-            intake.setPower(intakepower);
+            if (gamepad1.right_trigger_pressed)
+                intake.setVelocity(-2000);
+            else intake.setVelocity(0);
 
-            telemetry.addData("test", test);
 
+            telemetry.addData("test", "1");
+            telemetry.addData("K#", kickerValue);
             telemetry.addData("shoot", shooter.getVelocity());
             telemetry.addData("Shooter Power", shooterPower);
+            telemetry.addData("intake",intake.getVelocity());
             telemetry.update();
 
 
