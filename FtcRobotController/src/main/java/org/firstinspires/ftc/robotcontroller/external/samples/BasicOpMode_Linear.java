@@ -57,6 +57,8 @@ public class BasicOpMode_Linear extends LinearOpMode {
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
 
+    private double intakeOverRide =0;
+
 //    private Servo
     @Override
     public void runOpMode() {
@@ -138,21 +140,34 @@ public class BasicOpMode_Linear extends LinearOpMode {
             lastLeftBumber = gamepad2.left_bumper;*/
 
             // SERVO SECTION
+
+
             if (gamepad2.left_bumper)
                 gate.setPosition(0);
             if (gamepad2.right_bumper)
                 gate.setPosition(90.0/300);
                 // if (gamepad1)
                 //works
-            if (gamepad2.x)
+            if (gamepad2.x) {
                 small.setPosition(0);
-            if (gamepad2.y)
-                small.setPosition(35.0/300);
+
+                intakeOverRide =0;
+            }
+            if (gamepad2.y) {
+                small.setPosition(25.0 / 300);
+
+                intakeOverRide=1;
+                intake.setVelocity(0);
+
+
+            }
 
             if (gamepad2.a)
                 big.setPosition(0);
             if (gamepad2.b)
                 big.setPosition(35.0/300);
+
+
 
             double kickerValue = 10;
 
@@ -173,11 +188,11 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
             if (gamepad2.dpad_up){
                 angle.setPosition(20.0/300);
-                shooterPower = 1800;}
+                shooterPower = 1700;}
 
             if (gamepad2.dpad_left){
                 angle.setPosition(20.0/300);
-                shooterPower = 2000;}
+                shooterPower = 2200;}
 
             if (gamepad2.dpad_right){
                 angle.setPosition(20.0/300);
@@ -227,9 +242,10 @@ public class BasicOpMode_Linear extends LinearOpMode {
             // rightPower = -gamepad1.right_stick_y ;
 
             // Send calculated power to wheels
-            if (gamepad1.right_trigger_pressed)
-                intake.setVelocity(-2000);
-            else intake.setVelocity(0);
+                if (gamepad1.right_trigger_pressed && intakeOverRide==0)
+                    intake.setVelocity(-2000);
+                else intake.setVelocity(0);
+
 
 
             telemetry.addData("test", "1");
