@@ -70,7 +70,12 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
     private double intakeOverRide =0;
 
-//    private Servo
+
+static double squareInput(double value) {
+    return Math.copySign(value * value, value);
+}
+
+
     @Override
     public void runOpMode() throws InterruptedException {
         telemetry.addData("Status", "Initialized");
@@ -272,9 +277,9 @@ pinpoint.update();
 
 double heading = pinpoint.getHeading(AngleUnit.RADIANS);
 
-double fieldStrafe = gamepad1.left_stick_x;
-            // Note: pushing stick forward gives negative value
-double fieldForward = -gamepad1.left_stick_y;
+double fieldStrafe = squareInput(gamepad1.left_stick_x);
+double fieldForward = squareInput(-gamepad1.left_stick_y);// Note: pushing stick forward gives negative value
+double turn = squareInput(gamepad1.right_stick_x);
 
 // Convert field-relative input into robot-relative input.
 double strafe = fieldStrafe * Math.cos(heading)
@@ -282,7 +287,6 @@ double strafe = fieldStrafe * Math.cos(heading)
 double forward = -fieldStrafe * Math.sin(heading)
                + fieldForward * Math.cos(heading);
 
-double turn = gamepad1.right_stick_x;
 
 double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1.0);
 
@@ -299,9 +303,6 @@ double backRightPower  = (forward + strafe - turn) / denominator;
             telemetry.addData("Status", "Run Time: " + runtime.toString());
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
-
-            // leftPower  = -gamepad1.left_stick_y ;
-            // rightPower = -gamepad1.right_stick_y ;
 
 
 
@@ -322,6 +323,5 @@ double backRightPower  = (forward + strafe - turn) / denominator;
 
 
         }
-    }public double SignedSquare(double x) {
-        return Math.copySign(x * x, x); // Preserves the sign of x
-    }}
+    }
+}
