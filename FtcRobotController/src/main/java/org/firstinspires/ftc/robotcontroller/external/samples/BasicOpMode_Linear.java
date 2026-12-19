@@ -38,6 +38,13 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
+
+
+
 @TeleOp(name="Basic: Linear OpMode", group="Linear OpMode")
 
 public class BasicOpMode_Linear extends LinearOpMode {
@@ -51,6 +58,9 @@ public class BasicOpMode_Linear extends LinearOpMode {
     private Servo small = null;
     private Servo angle = null;
 
+
+    private GoBildaPinpointDriver pinpoint;
+    private boolean resetButtonWasPressed = false;
     private Servo big =null;
 
     private DcMotor frontLeftDrive = null;
@@ -65,6 +75,15 @@ public class BasicOpMode_Linear extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
+
+     pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+
+// Replace these with your measured pod offsets, in millimeters.
+// The offsets are pod positions relative to the robot's tracking center.
+pinpoint.setOffsets(X_POD_OFFSET_MM, Y_POD_OFFSET_MM);
+pinpoint.setEncoderResolution(
+        GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+// Use goBILDA_SWINGARM_POD instead if that's your pod type.
 
         intakeGate = hardwareMap.get(Servo.class, "intakeGate"); // DRIVER (GP1) x y
         gate = hardwareMap.get(Servo.class, "gate");  // GP2 Left Bumper
@@ -96,6 +115,9 @@ public class BasicOpMode_Linear extends LinearOpMode {
         PIDFCoefficients pidNew = new PIDFCoefficients(64, 1, 0, 16);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
         // Please Wait for the game to start (driver presses START)
+
+pinpoint.resetPosAndIMU(); // Keep the robot still while it resets.
+
         waitForStart();
         runtime.reset();
 
@@ -107,6 +129,9 @@ public class BasicOpMode_Linear extends LinearOpMode {
         double swallow = gamepad2.right_trigger;
         double out = gamepad2.left_trigger;
         // run until the end of the match (driver presses STOP)
+
+
+
         while (opModeIsActive()) {
             double test = 0;
 
@@ -147,8 +172,7 @@ public class BasicOpMode_Linear extends LinearOpMode {
                 gate.setPosition(0);
             if (gamepad2.right_bumper)
                 gate.setPosition(90.0/300);
-                // if (gamepad1)
-                //works
+
             if (gamepad2.x) {
                 small.setPosition(0);
 
@@ -234,30 +258,39 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
 
 
+boolean resetButtonPressed = gamepad1.a;
+
+if (resetButtonPressed && !resetButtonWasPressed) {
+    pinpoint.setPosition(
+            new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.RADIANS, 0));
+}
+
+resetButtonWasPressed = resetButtonPressed;
 
 
+pinpoint.update();
 
-            double max;
+double heading = pinpoint.getHeading(AngleUnit.RADIANS);
 
-            double axial   = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value
-            double lateral =  gamepad1.right_stick_x;
-            double yaw     =  gamepad1.left_stick_x;
+double fieldStrafe = gamepad1.left_stick_x;
+            // Note: pushing stick forward gives negative value
+double fieldForward = -gamepad1.left_stick_y;
 
-            double frontLeftPower  = axial + lateral + yaw;
-            double frontRightPower = axial - lateral - yaw;
-            double backLeftPower   = axial - lateral + yaw;
-            double backRightPower  = axial + lateral - yaw;
+// Convert field-relative input into robot-relative input.
+double strafe = fieldStrafe * Math.cos(heading)
+              + fieldForward * Math.sin(heading);
+double forward = -fieldStrafe * Math.sin(heading)
+               + fieldForward * Math.cos(heading);
 
-            max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-            max = Math.max(max, Math.abs(backLeftPower));
-            max = Math.max(max, Math.abs(backRightPower));
+double turn = gamepad1.right_stick_x;
 
-            if (max > 1.0) {
-                frontLeftPower  /= max;
-                frontRightPower /= max;
-                backLeftPower   /= max;
-                backRightPower  /= max;
-            }
+double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1.0);
+
+double frontLeftPower  = (forward + strafe + turn) / denominator;
+double frontRightPower = (forward - strafe - turn) / denominator;
+double backLeftPower   = (forward - strafe + turn) / denominator;
+double backRightPower  = (forward + strafe - turn) / denominator;
+
             frontLeftDrive.setPower(frontLeftPower);
             frontRightDrive.setPower(frontRightPower);
             backLeftDrive.setPower(backLeftPower);
@@ -270,7 +303,8 @@ public class BasicOpMode_Linear extends LinearOpMode {
             // leftPower  = -gamepad1.left_stick_y ;
             // rightPower = -gamepad1.right_stick_y ;
 
-            // Send calculated power to wheels
+
+
                 if (gamepad1.right_trigger_pressed && intakeOverRide==0)
                     intake.setVelocity(-2000);
                 else intake.setVelocity(0);
