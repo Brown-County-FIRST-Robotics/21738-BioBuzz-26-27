@@ -85,7 +85,7 @@ static double squareInput(double value) {
 
 // Replace these with your measured pod offsets, in millimeters.
 // The offsets are pod positions relative to the robot's tracking center.
-pinpoint.setOffsets(X_POD_OFFSET_MM, Y_POD_OFFSET_MM);
+pinpoint.setOffsets(X_POD_OFFSET_MM, Y_POD_OFFSET_MM, DistanceUnit.MM);
 pinpoint.setEncoderResolution(
         GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
 // Use goBILDA_SWINGARM_POD instead if that's your pod type.
