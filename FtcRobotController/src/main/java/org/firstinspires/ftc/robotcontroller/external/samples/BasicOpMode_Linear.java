@@ -85,10 +85,10 @@ static double squareInput(double value) {
 
 // Replace these with your measured pod offsets, in millimeters.
 // The offsets are pod positions relative to the robot's tracking center.
-pinpoint.setOffsets(X_POD_OFFSET_MM, Y_POD_OFFSET_MM, DistanceUnit.MM);
+pinpoint.setOffsets(100.0, 100.0, DistanceUnit.MM);
 pinpoint.setEncoderResolution(
-        GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-// Use goBILDA_SWINGARM_POD instead if that's your pod type.
+//        GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
 
         intakeGate = hardwareMap.get(Servo.class, "intakeGate"); // DRIVER (GP1) x y
         gate = hardwareMap.get(Servo.class, "gate");  // GP2 Left Bumper
@@ -107,8 +107,8 @@ pinpoint.setEncoderResolution(
 
         frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        backLeftDrive.setDirection(DcMotor.Direction.FORWARD);
-        backRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
 
 
         shooter.setDirection(DcMotor.Direction.FORWARD);
