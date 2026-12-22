@@ -33,6 +33,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -61,7 +62,7 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
 //    private Servo
     @Override
-    public void runOpMode() {
+    public void runOpMode() throws InterruptedException {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
@@ -188,7 +189,7 @@ public class BasicOpMode_Linear extends LinearOpMode {
 
             if (gamepad2.dpad_up){
                 angle.setPosition(20.0/300);
-                shooterPower = 1700;}
+                shooterPower = 1600;}
 
             if (gamepad2.dpad_left){
                 angle.setPosition(20.0/300);
@@ -200,10 +201,38 @@ public class BasicOpMode_Linear extends LinearOpMode {
             //good, do not change
 
             // TOUCH SENSOR CODE
-            if (gamepad2.right_trigger_pressed)
+
+
+
+
+            int step = 0;
+            ElapsedTime timer = new ElapsedTime();
+
+
+            if (step == 0 && gamepad2.right_trigger_pressed) {
                 shooter.setVelocity(shooterPower);
-            else
-                shooter.setVelocity(0);
+                step = 1;
+            }
+            if (step == 1 && Math.abs(shooter.getVelocity() - shooterPower) < 40) {
+                small.setPosition(25.0 / 300);
+                timer.reset();
+                step = 2;
+            }
+
+            if (step == 2 && timer.seconds() >= 1.0) {
+                small.setPosition(0);
+                timer.reset();
+                step = 3;}
+
+            if (step == 3 && timer.seconds() >= 0.5) {
+                step = 0;
+            }
+
+
+
+
+
+
 
 
 
