@@ -126,7 +126,7 @@ pinpoint.resetPosAndIMU(); // Keep the robot still while it resets.
         waitForStart();
         runtime.reset();
 
-        double shooterPower = 0;
+        double shooterPower = 1600;
         boolean lastLeftBumber = true;
         float lastLeftTrigger = 0;
         float lastRightTrigger = 0;
@@ -136,6 +136,8 @@ pinpoint.resetPosAndIMU(); // Keep the robot still while it resets.
         // run until the end of the match (driver presses STOP)
 
 
+       int step = 0;
+       ElapsedTime timer = new ElapsedTime();
 
         while (opModeIsActive()) {
             double test = 0;
@@ -181,7 +183,6 @@ pinpoint.resetPosAndIMU(); // Keep the robot still while it resets.
             if (gamepad2.x) {
                 small.setPosition(0);
 
-                intakeOverRide =0;
             }
             if (gamepad2.y) {
                 small.setPosition(25.0 / 300);
@@ -234,26 +235,27 @@ pinpoint.resetPosAndIMU(); // Keep the robot still while it resets.
 
 
 
-            int step = 0;
-            ElapsedTime timer = new ElapsedTime();
 
 
             if (step == 0 && gamepad2.right_trigger_pressed) {
                 shooter.setVelocity(shooterPower);
+                intakeOverRide =1;
                 step = 1;
             }
-            if (step == 1 && Math.abs(shooter.getVelocity() - shooterPower) < 40) {
+            if (step == 1 && Math.abs(shooter.getVelocity() - shooterPower) < 100) {
                 small.setPosition(25.0 / 300);
                 timer.reset();
                 step = 2;
             }
 
-            if (step == 2 && timer.seconds() >= 1.0) {
+            if (step == 2 && timer.seconds() >= .250) {
+
                 small.setPosition(0);
                 timer.reset();
                 step = 3;}
 
-            if (step == 3 && timer.seconds() >= 0.5) {
+            if (step == 3 && timer.seconds() >= 2.0) {
+                intakeOverRide =0;
                 step = 0;
             }
 
@@ -306,17 +308,20 @@ double backRightPower  = (forward + strafe - turn) / denominator;
 
 
 
-                if (gamepad1.right_trigger_pressed && intakeOverRide==0)
+                if (gamepad1.right_trigger_pressed || intakeOverRide>0)
                     intake.setVelocity(-2000);
                 else intake.setVelocity(0);
 
 
 
-            telemetry.addData("test", "1");
+            telemetry.addData("test", "2");
             telemetry.addData("K#", kickerValue);
             telemetry.addData("shoot", shooter.getVelocity());
             telemetry.addData("Shooter Power", shooterPower);
             telemetry.addData("intake",intake.getVelocity());
+//            telemetry.addData("step", "%d %2.1f", step, timer.seconds());
+            telemetry.addData("step", step);
+            telemetry.addData("timer", timer.seconds());
             telemetry.update();
 
 
