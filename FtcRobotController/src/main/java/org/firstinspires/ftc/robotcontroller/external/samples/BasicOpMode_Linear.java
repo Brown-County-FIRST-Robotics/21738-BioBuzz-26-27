@@ -90,13 +90,6 @@ pinpoint.setEncoderResolution(
 //        GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
 
-        intakeGate = hardwareMap.get(Servo.class, "intakeGate"); // DRIVER (GP1) x y
-        gate = hardwareMap.get(Servo.class, "gate");  // GP2 Left Bumper
-        small = hardwareMap.get(Servo.class, "small"); // GP2 x y
-        big = hardwareMap.get(Servo.class,"big"); // GP2 a b
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter"); // GP2 Left Bumper
-        intake = hardwareMap.get(DcMotorEx.class, "intake"); // DRIVER (GP1) Right Bumper
-        angle = hardwareMap.get(Servo.class,"angle"); // DRIVER (GP1) DPad Up Down
 
 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "frontLeftDrive");
@@ -111,33 +104,11 @@ pinpoint.setEncoderResolution(
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
 
 
-        shooter.setDirection(DcMotor.Direction.FORWARD);
-        intake.setDirection(DcMotor.Direction.FORWARD);
-        // P - Adjusts output based on current speed to reach set speed.
-        // I - Adds previous errors to reach set speed.
-        // D - Looks at how fast the error is changing.
-        // F - Fights resistance/friction against motor.
-        PIDFCoefficients pidNew = new PIDFCoefficients(64, 1, 0, 16);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidNew);
-        // Please Wait for the game to start (driver presses START)
-
 pinpoint.resetPosAndIMU(); // Keep the robot still while it resets.
 
         waitForStart();
         runtime.reset();
 
-        double shooterPower = 1600;
-        boolean lastLeftBumber = true;
-        float lastLeftTrigger = 0;
-        float lastRightTrigger = 0;
-        double intakepower = 0;
-        double swallow = gamepad2.right_trigger;
-        double out = gamepad2.left_trigger;
-        // run until the end of the match (driver presses STOP)
-
-
-       int step = 0;
-       ElapsedTime timer = new ElapsedTime();
 
         while (opModeIsActive()) {
             double test = 0;
@@ -173,92 +144,6 @@ pinpoint.resetPosAndIMU(); // Keep the robot still while it resets.
             lastLeftBumber = gamepad2.left_bumper;*/
 
             // SERVO SECTION
-
-
-            if (gamepad2.left_bumper)
-                gate.setPosition(0);
-            if (gamepad2.right_bumper)
-                gate.setPosition(90.0/300);
-
-            if (gamepad2.x) {
-                small.setPosition(0);
-
-            }
-            if (gamepad2.y) {
-                small.setPosition(25.0 / 300);
-
-                intakeOverRide=1;
-                intake.setVelocity(0);
-
-
-            }
-
-            if (gamepad2.a)
-                big.setPosition(0);
-            if (gamepad2.b)
-                big.setPosition(35.0/300);
-
-
-
-            double kickerValue = 10;
-
-            if (gamepad1.left_trigger_pressed)
-                kickerValue =kickerValue +1 ;
-
-            if (kickerValue % 2==0) {
-                intakeGate.setPosition(180.0 / 300);
-                telemetry.speak("WORKS!");
-                telemetry.update();
-            }
-            if (kickerValue % 2==1)
-                intakeGate.setPosition(0);
-
-            if (gamepad2.dpad_down){
-                angle.setPosition(15.0/300);
-                shooterPower = 2200;}
-
-            if (gamepad2.dpad_up){
-                angle.setPosition(20.0/300);
-                shooterPower = 1600;}
-
-            if (gamepad2.dpad_left){
-                angle.setPosition(20.0/300);
-                shooterPower = 2200;}
-
-            if (gamepad2.dpad_right){
-                angle.setPosition(20.0/300);
-                shooterPower = 2200;}  //this is the one for big ball
-            //good, do not change
-
-            // TOUCH SENSOR CODE
-
-
-
-
-
-
-            if (step == 0 && gamepad2.right_trigger_pressed) {
-                shooter.setVelocity(shooterPower);
-                intakeOverRide =1;
-                step = 1;
-            }
-            if (step == 1 && Math.abs(shooter.getVelocity() - shooterPower) < 100) {
-                small.setPosition(25.0 / 300);
-                timer.reset();
-                step = 2;
-            }
-
-            if (step == 2 && timer.seconds() >= .250) {
-
-                small.setPosition(0);
-                timer.reset();
-                step = 3;}
-
-            if (step == 3 && timer.seconds() >= 2.0) {
-                intakeOverRide =0;
-                step = 0;
-            }
-
 
 
 
@@ -307,21 +192,6 @@ double backRightPower  = (forward + strafe - turn) / denominator;
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
 
 
-
-                if (gamepad1.right_trigger_pressed || intakeOverRide>0)
-                    intake.setVelocity(-2000);
-                else intake.setVelocity(0);
-
-
-
-            telemetry.addData("test", "2");
-            telemetry.addData("K#", kickerValue);
-            telemetry.addData("shoot", shooter.getVelocity());
-            telemetry.addData("Shooter Power", shooterPower);
-            telemetry.addData("intake",intake.getVelocity());
-//            telemetry.addData("step", "%d %2.1f", step, timer.seconds());
-            telemetry.addData("step", step);
-            telemetry.addData("timer", timer.seconds());
             telemetry.update();
 
 
